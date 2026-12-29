@@ -22,6 +22,7 @@ import {
 } from '@/content/portfolio'
 import { cn } from '@/lib/utils'
 import { LinkPill, MediaFrame } from './media'
+import { CardStack, Magnetic } from './motion'
 import {
   Eyebrow,
   Panel,
@@ -108,20 +109,24 @@ export function Hero() {
             {profile.subhead}
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a
-              href={profile.bookCallUrl}
-              className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-85"
-            >
-              Book a Call
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
-            <a
-              href="#work"
-              className="group inline-flex items-center gap-2 rounded-full border border-foreground/20 px-6 py-3.5 text-sm font-medium transition-colors hover:border-foreground"
-            >
-              See My Work
-              <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
-            </a>
+            <Magnetic>
+              <a
+                href={profile.bookCallUrl}
+                className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-85"
+              >
+                Book a Call
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a
+                href="#work"
+                className="group inline-flex items-center gap-2 rounded-full border border-foreground/20 px-6 py-3.5 text-sm font-medium transition-colors hover:border-foreground"
+              >
+                See My Work
+                <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+              </a>
+            </Magnetic>
           </div>
         </div>
 
@@ -254,16 +259,24 @@ function CaseStudyCard({
 }) {
   const panelId = `cs-${study.id}`
   const hasMedia = study.media.length > 0
+  // Counts clicks: remounting the icon replays its pulse, and 0 keeps it still on load.
+  const [clicks, setClicks] = useState(0)
   return (
     <article
       className={cn(
         'rounded-2xl border transition-colors',
-        open ? 'border-foreground/15 bg-secondary/50' : 'hover:bg-secondary/60',
+        // Opaque, so the card underneath doesn't show through in the stack.
+        open
+          ? 'border-foreground/15 bg-[color-mix(in_srgb,var(--secondary)_50%,var(--card))]'
+          : 'bg-card hover:bg-secondary',
       )}
     >
       <button
         type="button"
-        onClick={onToggle}
+        onClick={() => {
+          setClicks((n) => n + 1)
+          onToggle()
+        }}
         aria-expanded={open}
         aria-controls={panelId}
         className="grid w-full grid-cols-[auto_1fr_auto] items-start gap-4 p-5 text-left sm:gap-8 sm:p-7"
@@ -288,7 +301,9 @@ function CaseStudyCard({
           </span>
         </span>
         <span
+          key={clicks}
           className={cn(
+            clicks > 0 && 'pulse-click',
             'flex h-10 w-10 items-center justify-center rounded-full border border-foreground/20 transition-colors duration-300',
             open && 'bg-primary text-primary-foreground',
           )}
@@ -390,7 +405,7 @@ export function Work() {
           </span>
         </div>
       </div>
-      <div className="mt-12 space-y-3">
+      <CardStack className="mt-12 gap-6">
         {caseStudies.map((s, i) => (
           <Reveal key={s.id} delay={Math.min(i, 4) * 60}>
             <CaseStudyCard
@@ -401,7 +416,7 @@ export function Work() {
             />
           </Reveal>
         ))}
-      </div>
+      </CardStack>
     </Panel>
   )
 }
@@ -554,12 +569,14 @@ export function Contact() {
         emerging-market products. Happy to work remotely anywhere.
       </p>
       <div className="relative mt-10 flex flex-wrap gap-3">
-        <a
-          href={profile.bookCallUrl}
-          className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3.5 text-sm font-medium text-[#141417] transition-opacity hover:opacity-90"
-        >
-          Book a Call <ArrowUpRight className="h-4 w-4" />
-        </a>
+        <Magnetic>
+          <a
+            href={profile.bookCallUrl}
+            className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3.5 text-sm font-medium text-[#141417] transition-opacity hover:opacity-90"
+          >
+            Book a Call <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </Magnetic>
         <a
           href={`mailto:${profile.email}`}
           className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/25 px-6 py-3.5 text-sm font-medium transition-colors hover:border-primary-foreground"

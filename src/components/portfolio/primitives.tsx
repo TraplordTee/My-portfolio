@@ -97,6 +97,8 @@ export function Panel({
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(false)
+  // Counts clicks: remounting the thumb replays its squash, and 0 keeps it still on load.
+  const [flips, setFlips] = useState(0)
 
   useEffect(() => {
     setDark(document.documentElement.classList.contains('dark'))
@@ -105,6 +107,7 @@ export function ThemeToggle() {
   const toggle = () => {
     const next = !dark
     setDark(next)
+    setFlips((n) => n + 1)
     document.documentElement.classList.toggle('dark', next)
     try {
       localStorage.setItem('theme', next ? 'dark' : 'light')
@@ -119,19 +122,27 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={dark ? 'Light theme' : 'Dark theme'}
-      className="relative inline-flex h-9 w-16 items-center rounded-full bg-secondary p-1 transition-colors hover:bg-border"
+      className="relative inline-flex h-9 w-16 items-center rounded-full bg-secondary p-1 transition-[background-color,scale] duration-200 hover:bg-border active:scale-x-108 active:scale-y-90 motion-reduce:transition-none motion-reduce:active:scale-100"
     >
       <span
         className={cn(
-          'flex h-7 w-7 items-center justify-center rounded-full bg-card shadow-sm transition-transform duration-300',
+          'block transition-transform duration-300 motion-reduce:transition-none',
           dark && 'translate-x-7',
         )}
       >
-        {dark ? (
-          <Moon className="h-3.5 w-3.5 text-gold" />
-        ) : (
-          <Sun className="h-3.5 w-3.5 text-gold" />
-        )}
+        <span
+          key={flips}
+          className={cn(
+            'flex h-7 w-7 items-center justify-center rounded-full bg-card shadow-sm',
+            flips > 0 && 'squash',
+          )}
+        >
+          {dark ? (
+            <Moon className="h-3.5 w-3.5 text-gold" />
+          ) : (
+            <Sun className="h-3.5 w-3.5 text-gold" />
+          )}
+        </span>
       </span>
     </button>
   )
