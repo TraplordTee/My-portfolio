@@ -265,7 +265,87 @@ body {
   transform: none;
 }
 
+/* Theme toggle thumb: stretches as it travels, then squashes against the end and settles */
+@keyframes squash {
+  30% {
+    transform: scale(1.4, 0.68);
+  }
+  58% {
+    transform: scale(0.74, 1.16);
+  }
+  80% {
+    transform: scale(1.1, 0.92);
+  }
+}
+.squash {
+  animation: squash 0.55s ease-out;
+}
+
+/* Case study + and − buttons: a bounce with a gold ring rippling outwards */
+@keyframes pulse-click {
+  0% {
+    transform: scale(0.82);
+    box-shadow: 0 0 0 0 var(--gold);
+  }
+  45% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 16px transparent;
+  }
+}
+.pulse-click {
+  animation: pulse-click 0.6s ease-out;
+}
+
+/* Magnetic buttons: follow the finger closely, spring back past centre on release */
+.magnetic {
+  transition: translate 0.55s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.magnetic[data-pulled] {
+  transition: translate 0.14s ease-out;
+}
+
+/*
+ * Card stack. CardStack sets data-stacked, each item's top, --covered (how much the next card
+ * hides this one) and --deck (how far this card has slid over the previous one), both 0 to 1.
+ */
+.card-stack[data-stacked] > .card-stack-item {
+  position: sticky;
+}
+.card-stack[data-stacked] .card-stack-layer {
+  position: relative;
+  isolation: isolate;
+  transform: scale(calc(1 - 0.08 * var(--covered, 0)));
+  transform-origin: 50% 100%;
+  /* Solid for most of the slide, then gone by the time it is fully covered */
+  opacity: calc((0.95 - var(--covered, 0)) * 3);
+}
+.card-stack-item[data-covered] {
+  pointer-events: none;
+}
+/* The edges of the cards already in the deck, peeking out above the current one */
+.card-stack[data-stacked] .card-stack-item:nth-child(n + 2) > *::before,
+.card-stack[data-stacked] .card-stack-item:nth-child(n + 3) > *::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -8px 2.5% auto;
+  height: 3rem;
+  border: 1px solid color-mix(in srgb, var(--foreground) 15%, var(--card));
+  border-radius: 1rem;
+  background: var(--secondary);
+  opacity: var(--deck, 0);
+}
+.card-stack[data-stacked] .card-stack-item:nth-child(n + 3) > *::after {
+  z-index: -2;
+  inset: -16px 5% auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .squash,
+  .pulse-click,
   .marquee-track,
   .spin-slow {
     animation: none;

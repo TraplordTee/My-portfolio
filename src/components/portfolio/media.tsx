@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import type { MediaSlot, OutboundLink } from '@/content/portfolio'
+import { Magnetic } from './motion'
 import { cdn } from './primitives'
 
 const aspects = {
@@ -57,14 +58,16 @@ export function MediaFrame({ slot }: { slot: MediaSlot }) {
 
 export function LinkPill({ link }: { link: OutboundLink }) {
   return (
-    <a
-      href={link.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground transition-opacity hover:opacity-85"
-    >
-      {link.label}
-      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-    </a>
+    <Magnetic>
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground transition-opacity hover:opacity-85"
+      >
+        {link.label}
+        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </a>
+    </Magnetic>
   )
 }

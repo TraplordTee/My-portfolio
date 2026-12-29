@@ -13,6 +13,9 @@ Personal portfolio for **Adetola Adebiyi, MBA**, a Senior Digital Marketing Mana
   - Brands can take an optional `logo` path, which replaces the text wordmark in the marquee.
 - `src/components/portfolio/primitives.tsx` contains Panel (rounded card), Pill, Eyebrow (`// label` captions), Reveal (scroll fade-in), ThemeToggle, SpinBadge (rotating circular text) and the `cdn()` helper.
 - `src/components/portfolio/media.tsx` contains MediaFrame and LinkPill.
+- `src/components/portfolio/motion.tsx` contains Magnetic (touch-only pull towards a nearby finger, wrapped around Book a Call, See My Work and every LinkPill) and CardStack (the pinned case study deck). CardStack sets `--covered` and `--deck` per card; the matching styles are in `src/styles.css`.
+  - Cards in the stack must have opaque backgrounds, and no ancestor of CardStack may set `overflow: hidden`, or pinning stops working.
+  - Click animations (`squash`, `pulse-click`) replay by changing a `key`. All of these effects are off under reduced motion.
 - `src/components/portfolio/sections.tsx` contains Header, Hero, BrandMarquee, Work (case studies, all open on load; each collapses independently), About, Experience, Testimonials, Contact and Footer.
 - `src/routes/index.tsx` composes the sections.
 
